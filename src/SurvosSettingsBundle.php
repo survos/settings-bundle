@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Survos\SettingsBundle;
 
 use Survos\Kit\AbstractSurvosBundle;
+use Survos\Kit\Routing\ConfigurableRoutesInterface;
 use Survos\Kit\SurvosKitBundle;
+use Survos\Kit\Traits\HasConfigurableRoutes;
 use Survos\Kit\Traits\HasDoctrineEntities;
 use Survos\SettingsBundle\Form\SettingsFormType;
 use Survos\SettingsBundle\Repository\SettingRepository;
@@ -22,12 +24,15 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 #[RequiredBundle(SurvosKitBundle::class)]
 // Symfony\Component\HttpKernel\Bundle\Bundle <-- Flex auto-registration marker (see Survos\Kit\AbstractSurvosBundle)
-final class SurvosSettingsBundle extends AbstractSurvosBundle
+final class SurvosSettingsBundle extends AbstractSurvosBundle implements ConfigurableRoutesInterface
 {
+    use HasConfigurableRoutes;
+
     use HasDoctrineEntities;
 
     public function configure(DefinitionConfigurator $definition): void
     {
+        $this->addRouteOptions($definition->rootNode()->children(), '');
         $definition->rootNode()
             ->children()
                 ->scalarNode('global_scope')
